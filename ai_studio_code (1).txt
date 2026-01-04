@@ -1,0 +1,136 @@
+  {/* Grid de Métricas Principais */}
+  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 flex items-center gap-4">
+      <div className="w-12 h-12 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded-2xl flex items-center justify-center font-bold text-xl">Σ</div>
+      <div>
+        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total de Checks</p>
+        <h3 className="text-2xl font-black text-slate-800 dark:text-slate-100 leading-none mt-1">{total}</h3>
+      </div>
+    </div>
+    <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 flex items-center gap-4">
+      <div className="w-12 h-12 bg-red-50 dark:bg-red-900/20 text-red-600 rounded-2xl flex items-center justify-center font-bold text-xl">!</div>
+      <div>
+        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Incidentes</p>
+        <h3 className="text-2xl font-black text-slate-800 dark:text-slate-100 leading-none mt-1">{withIssues}</h3>
+      </div>
+    </div>
+    <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 flex items-center gap-4">
+      <div className="w-12 h-12 bg-green-50 dark:bg-green-900/20 text-green-600 rounded-2xl flex items-center justify-center font-bold text-xl">✓</div>
+      <div>
+        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Veículos Ativos</p>
+        <h3 className="text-2xl font-black text-slate-800 dark:text-slate-100 leading-none mt-1">{uniqueVehicles}</h3>
+      </div>
+    </div>
+  </div>
+
+  {/* Navegação por Abas */}
+  <div className="flex gap-2 p-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm overflow-x-auto no-scrollbar">
+    <TabButton id="overview" label="Geral" icon={<span>📊</span>} />
+    <TabButton id="issues" label="Problemas" icon={<span>⚠️</span>} />
+    <TabButton id="reports" label="Relatórios" icon={<span>📋</span>} />
+    <TabButton id="guide" label="Guia" icon={<span>📖</span>} />
+  </div>
+
+  {/* Conteúdo das Abas */}
+  <div className="mt-6">
+    {activeTab === 'overview' && (
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+          <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6">Níveis de Combustível</h4>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={fuelData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={60}
+                  outerRadius={80}
+                  paddingAngle={5}
+                  dataKey="value"
+                >
+                  {fuelData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+        
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+          <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6">Volume de Verificações</h4>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={[{name: 'Total', value: total}, {name: 'Problemas', value: withIssues}]}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={theme === 'dark' ? '#334155' : '#e2e8f0'} />
+                <XAxis dataKey="name" stroke={theme === 'dark' ? '#94a3b8' : '#64748b'} fontSize={12} />
+                <YAxis stroke={theme === 'dark' ? '#94a3b8' : '#64748b'} fontSize={12} />
+                <Tooltip />
+                <Bar dataKey="value" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+    )}
+
+    {activeTab === 'issues' && (
+      <div className="space-y-4">
+        <h4 className="text-[10px] font-black text-slate-800 dark:text-slate-100 uppercase tracking-widest ml-2">Ocorrências Críticas</h4>
+        {checklists.filter(c => c.ocorrencia.trim() !== '').length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {checklists.filter(c => c.ocorrencia.trim() !== '').slice(0, 6).map(c => (
+              <div key={c.id} className="p-4 bg-white dark:bg-slate-900 border border-amber-100 dark:border-amber-900/30 rounded-2xl flex flex-col gap-2 shadow-sm">
+                <div className="flex justify-between items-start">
+                  <span className="font-black text-sm text-slate-900 dark:text-slate-100 uppercase">{c.placa}</span>
+                  <span className="text-[10px] font-bold text-slate-400">{new Date(c.data).toLocaleDateString('pt-BR')}</span>
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed italic">"{c.ocorrencia}"</p>
+                <div className="pt-2 mt-auto border-t border-slate-50 dark:border-slate-800 flex justify-between items-center">
+                  <span className="text-[9px] font-black text-blue-600 uppercase">{c.responsavel}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="bg-white dark:bg-slate-900 p-12 rounded-3xl border border-slate-100 dark:border-slate-800 text-center">
+            <p className="text-slate-500 font-medium">Frota sem intercorrências no momento. ✅</p>
+          </div>
+        )}
+      </div>
+    )}
+
+    {activeTab === 'reports' && (
+      <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 text-center space-y-4">
+         <div className="w-16 h-16 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded-full flex items-center justify-center mx-auto">📊</div>
+         <p className="text-slate-500 font-medium">Relatórios analíticos completos disponíveis no menu <b>Histórico</b>.</p>
+      </div>
+    )}
+
+    {activeTab === 'guide' && (
+      <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-6">
+        <h4 className="text-lg font-black text-slate-800 dark:text-white uppercase tracking-tight">Manual Operacional</h4>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="space-y-2">
+            <p className="text-xs font-black text-blue-600 uppercase">1. Check-list Diário</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">Deve ser realizado antes de qualquer saída. A foto frontal do veículo é obrigatória para validação.</p>
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs font-black text-amber-600 uppercase">2. Ocorrências</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">Qualquer falha detectada (luzes, óleo, água) deve ser reportada detalhadamente no campo de observações.</p>
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs font-black text-green-600 uppercase">3. Combustível</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">Mantenha o nível sempre acima de meio tanque para garantir a autonomia das coletas diárias.</p>
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs font-black text-slate-600 uppercase">4. Suporte</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">Em caso de dúvidas técnicas, procure o administrador Anderson Cristiano Ferrari.</p>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+</div>
